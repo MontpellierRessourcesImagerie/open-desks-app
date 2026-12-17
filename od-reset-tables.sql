@@ -1,8 +1,6 @@
--- Creates (or resets) the tables of the application.
--- ⚠️ All the existing tables are deleted first: never run it on a database containing real data.
--- The database is the one given in the command (no database's name is written here):
---     mysql -u <user> -p <database> < od-reset-tables.sql
--- It can also be imported from phpMyAdmin, after selecting the database.
+-- Select the database to use, or create it.
+CREATE DATABASE IF NOT EXISTS mri_cia_open_desks;
+USE mri_cia_open_desks;
 
 -- Reset the tables if they already exist.
 DROP TABLE IF EXISTS global;

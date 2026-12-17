@@ -22,11 +22,10 @@ CREATE DATABASE IF NOT EXISTS mri_cia_open_desks CHARACTER SET utf8mb4;
 CREATE USER IF NOT EXISTS 'mri_cia_open_desks'@'localhost' IDENTIFIED BY 'the-password';
 GRANT ALL PRIVILEGES ON mri_cia_open_desks.* TO 'mri_cia_open_desks'@'localhost';
 ```
-2. Create the tables in this database (or import `od-reset-tables.sql` from phpMyAdmin, after selecting the database):
+2. Create the tables (update the database's name at the top of the file if it is not `mri_cia_open_desks`):
 ```bash
-mysql -u mri_cia_open_desks -p mri_cia_open_desks < od-reset-tables.sql
+sudo mariadb < od-reset-tables.sql
 ```
-   On a shared hosting (ex: Hostinger), the database is created from the hosting's panel and its name is imposed: use this name in the command and in `db-config.php`.
 3. Update `db-config.php` with the database's name, user and password.
 4. Copy the application's files to the server's folder (see "Files to deploy").
 5. Go right away on the `signup.php` page and create an account: the first account is accepted automatically, the next ones must be accepted from the control panel.
@@ -93,9 +92,9 @@ UPDATE appointments SET has_come = TRUE;
 ALTER TABLE appointments ADD COLUMN cancel_id VARCHAR(6) NOT NULL;
 ALTER TABLE appointments ADD COLUMN canceled BOOLEAN NOT NULL DEFAULT FALSE;
 ```
-3. If the database was created before the "statistician / Redmine / validated by" update, run `od-migrate-v2.sql` on it (or import it from phpMyAdmin):
+3. If the database was created before the "statistician / Redmine / validated by" update, run `od-migrate-v2.sql` (update the database's name at the top of the file if needed):
 ```bash
-mysql -u mri_cia_open_desks -p mri_cia_open_desks < od-migrate-v2.sql
+mysql -u mri_cia_open_desks -p < od-migrate-v2.sql
 ```
    - It only adds columns: the existing data is kept, and it can safely be run twice.
    - Presences confirmed before the update get `unknown` as validator.
@@ -115,7 +114,7 @@ PASS=$(php -r 'include "db-config.php"; echo $_CONFIG_DB["password"];')
 sudo mariadb -e "CREATE DATABASE IF NOT EXISTS mri_cia_open_desks CHARACTER SET utf8mb4;
 CREATE USER IF NOT EXISTS 'mri_cia_open_desks'@'localhost' IDENTIFIED BY '$PASS';
 GRANT ALL PRIVILEGES ON mri_cia_open_desks.* TO 'mri_cia_open_desks'@'localhost';"
-sudo mariadb mri_cia_open_desks < od-reset-tables.sql
+sudo mariadb < od-reset-tables.sql
 ```
 3. Start PHP's development server from the project's folder:
 ```bash

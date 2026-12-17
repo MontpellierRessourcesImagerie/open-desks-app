@@ -1,9 +1,10 @@
 -- Migration script: converts an existing database to the "v2" schema.
 -- Written for MariaDB ("ADD COLUMN IF NOT EXISTS" makes it safe to run twice).
 -- It only adds columns, so the data already present is kept as is.
--- The database is the one given in the command (no database's name is written here):
---     mysql -u <user> -p <database> < od-migrate-v2.sql
--- It can also be imported from phpMyAdmin, after selecting the database.
+-- Run it once on the existing database: mysql -u <user> -p < od-migrate-v2.sql
+-- (update the database's name below if needed).
+
+USE mri_cia_open_desks;
 
 -- Sessions: indicates whether a statistician will be present.
 ALTER TABLE sessions
