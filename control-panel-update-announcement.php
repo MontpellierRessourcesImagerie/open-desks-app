@@ -2,7 +2,7 @@
 
 header("Content-Type: application/json");
 include("db.php");
-include("utils.php");
+include_once("utils.php");
 include("connect-ensure.php");
 include("index-announcement.php");
 
@@ -29,7 +29,6 @@ $error = "";
 try {
     update_announcement($pdo, $message);
 } catch (Exception $e) {
-    $pdo->rollBack();
     $success = false;
     $error = $e->getMessage();
 }

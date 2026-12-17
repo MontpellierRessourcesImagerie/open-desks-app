@@ -1,5 +1,5 @@
 <?php
-include("utils.php");
+include_once("utils.php");
 
 $target = isset($_GET['target']) ? htmlspecialchars($_GET['target']) : '.';
 $errorMessage = isset($_GET['error']) ? htmlspecialchars($_GET['error']) : '';

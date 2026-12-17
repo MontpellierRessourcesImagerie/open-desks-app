@@ -29,15 +29,6 @@ function validReason(str, sz) {
 }
 
 /**
- * Checks if the text contains a link.
- * This is a very basic check and will not catch all URLs.
- */
-function containsLink(text) {
-    const urlRegex = /(\b(https?|s?ftp):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+&@#\/%=~_|])|(\bwww\.[\S]+(\b|$))|(\b[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b)/ig;
-    return urlRegex.test(text);
-}
-
-/**
  * Checks if the time is in the format 'hh:mm'.
  */
 function isValidTime(time_txt) {
@@ -46,12 +37,14 @@ function isValidTime(time_txt) {
 }
 
 /**
- * Checks if the URL is valid.
+ * Checks if the link to the data is acceptable.
+ * Any kind of link or path is accepted (FileSender, SFTP, cloud shares, ...): it just can't be empty or too long.
+ * If the user comes with a USB drive, no link is required.
  */
 function isValidURL(url, no_data) {
     if (no_data) { return true; }
-    const regex = /^(?:(s?ftp|https?):\/\/)?(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/;
-    return url.match(regex);
+    const trimmed = url.trim();
+    return trimmed.length > 0 && trimmed.length <= 255;
 }
 
 function validateForm() {
@@ -73,13 +66,39 @@ function validateForm() {
     if (!containsSomething(institute)) { return "Institute name empty or invalid."; }
     if (!validReason(reason, 8192))    { return "Problem description missing or too long."; }
     if (!isValidTime(app_time))        { return "Invalid time slot selected."; }
-    if (!isValidURL(fs_link, no_d))    { return "Invalid data link. Check 'I will come with a USB drive' if this is intended."; }
+    if (!isValidURL(fs_link, no_d))    { return "Missing data link. Check 'I will come with a USB drive' if this is intended."; }
     if (containsSomething(honey_pot))  { return "You are a robot."; }
 
     return "";
 }
 
+/**
+ * Shows a modal popup. It is closed by its button or by clicking outside of it.
+ *
+ * @param {String} id - The ID of the modal's backdrop element.
+ */
+function showModal(id) {
+    let modal = document.getElementById(id);
+    if (modal === null) { return; }
+    modal.classList.add("shown");
+}
+
+function hideModal(id) {
+    let modal = document.getElementById(id);
+    if (modal === null) { return; }
+    modal.classList.remove("shown");
+}
+
 document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".modal_backdrop").forEach((modal) => {
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) { hideModal(modal.id); }
+        });
+        modal.querySelectorAll("button").forEach((btn) => {
+            btn.addEventListener('click', () => hideModal(modal.id));
+        });
+    });
     
     document.getElementById('first_name').addEventListener('input', (event) => {
         let t = event.target;
@@ -125,6 +144,7 @@ document.addEventListener("DOMContentLoaded", function () {
         let dl_lbl = document.getElementById('lbl_data_link');
         dl.disabled = t.checked;
         if (t.checked) {
+            showModal("usb_modal");
             dl.style.backgroundColor = "#eeeeeeff";
             dl_lbl.style.opacity = "0.3";
         } else {
@@ -140,6 +160,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (v === "") {
             err.style.display = "none";
+            // Users who are not on the campus need a QR-code to enter: the page to get it is opened right away.
+            if (!document.getElementById('notFromCampus').checked) {
+                window.open(document.getElementById('duo_link').href, "_blank");
+            }
             document.getElementById('booking_form').submit();
         } else {
             err.style.display = "block";
@@ -149,6 +173,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     remove_scripts([
         'php_sessions_data', 
+        'common-js',
         'finish-js',
         'events-js'
     ]);

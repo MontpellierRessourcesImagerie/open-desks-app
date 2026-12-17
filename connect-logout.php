@@ -17,8 +17,7 @@ if (isset($_COOKIE['active_token'])) {
         http_response_code(200);
         echo "DONE.";
     } catch (Exception $e) {
-        $pdo->rollBack();
-        http_response_code(501);
+            http_response_code(501);
         echo "ERROR: " . $e->getMessage();
     }
     $pdo = null;

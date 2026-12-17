@@ -2,7 +2,7 @@
 
 header("Content-Type: application/json");
 include("db.php");
-include("utils.php");
+include_once("utils.php");
 include("connect-ensure.php");
 
 $pdo = connect_db();

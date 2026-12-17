@@ -1,131 +1,41 @@
 <?php
 
 include("db.php");
-include("extract-sessions.php");
+include_once("extract-sessions.php");
 include("connect-ensure.php");
-
-/**
- * Fetches the appointments for each session from the database.
- * The produced structure is a map, with the key being the session ID and the value being an array of appointments.
- * A jointure was made to display the user's information instead of its ID.
- * 
- * @param PDO $pdo The database connection.
- * @return array The map of sessions and their appointments.
- */
-function get_detailed_appointments($pdo) {
-    $sql = "SELECT 
-                a.id, 
-                a.session_id, 
-                a.problem_description, 
-                a.time_start, 
-                a.images_link,
-                a.has_come,
-                a.canceled,
-                u.first_name, 
-                u.last_name, 
-                u.institute, 
-                u.team,
-                u.email,
-                COUNT(a.user_id) OVER(PARTITION BY a.user_id) AS total_appointments
-            FROM appointments a
-            JOIN users u ON a.user_id = u.email
-            ORDER BY a.session_id ASC, a.time_start ASC;";
-
-    $stmt = $pdo->query($sql);
-    $appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    $result = [];
-
-    foreach ($appointments as $appointment) {
-        $session_id = $appointment['session_id'];
-
-        if (!isset($result[$session_id])) { // The key doesn't exist in the map
-            $result[$session_id] = [];
-        }
-
-        $result[$session_id][] = [
-            'first_name'          => $appointment['first_name'],
-            'last_name'           => $appointment['last_name'],
-            'institute'           => $appointment['institute'],
-            'team'                => $appointment['team'],
-            'email'               => $appointment['email'],
-            'problem_description' => $appointment['problem_description'],
-            'time_start'          => $appointment['time_start'],
-            'images_link'         => $appointment['images_link'],
-            'total_appointments'  => $appointment['total_appointments'],
-            'has_come'            => $appointment['has_come'],
-            'canceled'            => $appointment['canceled']
-        ];
-    }
-
-    return $result;
-}
-
-/**
- * Fetches all the possible locations from the database.
- * They are used in the "new session" form.
- * 
- * @param PDO $pdo The database connection.
- * @return array The map of locations.
- */
-function get_locations(PDO $pdo) {
-    $sql = "SELECT location_id, location_name FROM locations";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute();
-    
-    $locations = [];
-    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        $locations[$row['location_id']] = $row['location_name'];
-    }
-
-    return $locations;
-}
+include("control-panel-utils.php");
+include("index-announcement.php");
+include("page-parts.php");
 
 $pdo = connect_db();
 
 requireAuthentication($pdo, "control-panel.php");
 
-$sessionData    = json_encode(get_sessions_map($pdo, true));
-$sessionDetails = json_encode(get_detailed_appointments($pdo));
-$userData       = json_encode(getAuthenticatedUser($pdo));
-$locations      = json_encode(get_locations($pdo));
+$jsFlags        = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+$sessionData    = json_encode(get_sessions_map($pdo, true, true), $jsFlags);
+$sessionDetails = json_encode(get_detailed_appointments($pdo), $jsFlags);
+$userData       = json_encode(getAuthenticatedUser($pdo), $jsFlags);
+$locations      = json_encode(get_locations($pdo), $jsFlags);
+$announcement   = fetch_announcement($pdo);
+$announcement   = is_string($announcement) ? $announcement : "";
+$redmineURL     = json_encode($_REDMINE_ISSUES_URL, $jsFlags);
 
 $pdo = null;
 
 ?>
 
 
-<html>
-<head>
-    <title>OD Control Panel</title>
-    <link rel="stylesheet" type="text/css" href="control-panel-style-desktop.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lilita+One">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Yaldevi">
-    <link rel="icon" type="image/png" sizes="32x32" href="./data/medias/logo-mri.png">
-</head>
+<html lang="en">
+<?php render_head("OD Control Panel", ["control-panel-style-desktop.css"]); ?>
 
 <body>
-    <div id="navbar">
-        <div id="logo-container">
-            <a href="."><img src="./data/medias/logo-mri.png" alt="Home"></a>
-        </div>
-        <div id="nb_buttons">
-            <div class="nb_btn" id="user-info"></div>
-            <a href="control-panel-download-report.php"><button class="nb_btn" id="download">Download CSV</button></a>
-            <button class="nb_btn" id="logout">
-                <img alt="onoff" src="./data/medias/on-off.png" id="onoff" />
-            </button>
-        </div>
-    </div>
+    <?php render_navbar(control_panel_navbar_buttons()); ?>
+    <?php render_title("control panel"); ?>
 
-    <div id="title">
-        <span>Open-desks</span>
-        <br>
-        <span>control panel</span>
-    </div>
-
-    <h2>Active sessions</h2>
+    <h2>Sessions</h2>
 
     <div id="sessions_list"></div>
+    <span id="sessionsErrorBox" class="error_box"></span>
 
     <h2>Appointments</h2>
 
@@ -139,12 +49,12 @@ $pdo = null;
         <form id="announcement_form" method="POST">
             <div class="input-group">
                 <label for="announcement_text">Announcement</label>
-                <input type="text" id="announcement_text" name="announcement_text">
+                <input type="text" id="announcement_text" name="announcement_text" maxlength="512" value="<?= htmlspecialchars($announcement, ENT_QUOTES) ?>">
             </div>
-            <button id="button_announcement_update" type="submit">Update</button>
-            <button id="button_announcement_remove" type="submit">Remove</button>
+            <button id="button_announcement_update" type="button">Update</button>
+            <button id="button_announcement_remove" type="button">Remove</button>
         </form>
-        <span id="announcementErrorBox"></span>
+        <span id="announcementErrorBox" class="error_box"></span>
     </div>
 
     <h2>Locations</h2>
@@ -157,14 +67,14 @@ $pdo = null;
             </div>
             <button id="button_location" type="submit">Add</button>
         </form>
-        <span id="locationErrorBox">
+        <span id="locationErrorBox" class="error_box">
         </span>
     </div>
 
     <h2>New session</h2>
 
     <div id="new_session">
-        <form id="new_session_form" action="control-panel-confirm-session.php" method="POST" enctype="multipart/form-data">
+        <form id="new_session_form" method="POST">
             <div class="input-group">
                 <label for="session_date">Date</label>
                 <input type="date" id="session_date" name="session_date" required>
@@ -178,9 +88,15 @@ $pdo = null;
                 <label for="nb_engineers">Number of engineers</label>
                 <input type="number" id="nb_engineers" name="nb_engineers" min="1" required>
             </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="statistician" name="statistician">
+                <label for="statistician">Presence of a statistician</label>
+            </div>
             <button id="button_new_session" type="submit">Create</button>
         </form>
-        <span id="errorBox">
+        <span id="errorBox" class="error_box">
+        </span>
+        <span id="successBox" class="success_box">
         </span>
     </div>
 
@@ -194,7 +110,10 @@ $pdo = null;
         const sessionDetails = <?php echo $sessionDetails; ?>;
         const userData       = <?php echo $userData; ?>;
         const locations      = <?php echo $locations; ?>;
+        const redmineURL     = <?php echo $redmineURL; ?>;
     </script>
+    <script type="text/javascript" src="common.js"></script>
+    <script type="text/javascript" src="control-panel-unpack-appointments.js"></script>
     <script type="text/javascript" src="control-panel-finish.js"></script>
 
 </body>

@@ -1,0 +1,131 @@
+/* Styles shared by all the pages using the green banner (index, control panel, user history). */
+
+:root {
+    --mri-green: #91d622;
+}
+
+html, body {
+    padding: 0;
+    margin: 0;
+}
+
+/* --- Header: Green stripe and MRI logo --- */
+
+#navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--mri-green);
+    padding: 10px 20px;
+    position: relative;
+    height: 80px;
+}
+
+#logo_container img {
+    height: 150px;
+    width: 150px;
+    cursor: pointer;
+    z-index: 1;
+    transform: translate(25px, -25px);
+    border: solid 10px white;
+    border-radius: 80px;
+    position: absolute;
+    background-color: white;
+}
+
+#navbar #nb_buttons {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* --- Header: Title of the page ---  */
+
+#title {
+    text-align: center;
+    font-family: "Lilita One";
+    display: block;
+}
+
+#title>span:first-child {
+    font-size: 6em;
+    display: inline-block;
+}
+
+#title>span:last-child {
+    font-size: 3em;
+    border-bottom: solid 5px var(--mri-green);
+    padding: 10px;
+    padding-top: 0;
+}
+
+/* --- Modal popup --- */
+
+.modal_backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.modal_backdrop.shown {
+    display: flex;
+}
+
+.modal_box {
+    background-color: white;
+    max-width: 500px;
+    width: 85%;
+    padding: 25px 30px;
+    border-radius: 10px;
+    border-top: solid 10px var(--mri-green);
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    font-family: "Yaldevi";
+    font-size: 1.1em;
+}
+
+.modal_box>button {
+    display: block;
+    margin: 20px auto 0 auto;
+    padding: 10px 30px;
+    border: none;
+    border-radius: 5px;
+    background-color: #4CAF50;
+    color: white;
+    font-size: 1em;
+    cursor: pointer;
+}
+
+.modal_box>button:hover {
+    background-color: #45a049;
+}
+
+@media (max-width: 950px) {
+    #navbar {
+        height: 20px;
+    }
+
+    #logo_container {
+        width: 100%;
+    }
+
+    #logo_container img {
+        position: relative;
+        height: 35px;
+        width: 35px;
+        border: solid 8px white;
+        margin-left: 50%;
+        transform: translateX(-50%);
+    }
+
+    #title>span:first-child {
+        font-size: 4em;
+    }
+
+    #title>span:last-child {
+        font-size: 2em;
+    }
+}

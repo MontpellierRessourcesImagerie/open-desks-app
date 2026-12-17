@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS sessions (
     session_date      DATE NOT NULL PRIMARY KEY,
     session_location  INT  NOT NULL,
     n_engineers       INT  NOT NULL,
+    statistician      BOOLEAN NOT NULL DEFAULT FALSE,
     FOREIGN KEY (session_location) REFERENCES locations(location_id)
 );
 
@@ -40,9 +41,13 @@ CREATE TABLE IF NOT EXISTS appointments (
     problem_description      TEXT         NOT NULL,
     time_start               TIME         NOT NULL,
     images_link              VARCHAR(255),
-    has_come                 BOOLEAN      NOT NULL DEFAULT TRUE,
-    cancel_id                VARCHAR(6)  NOT NULL,
+    has_come                 BOOLEAN      NOT NULL DEFAULT FALSE,
+    validated_by             VARCHAR(100)          DEFAULT NULL,
+    cancel_id                VARCHAR(6)   NOT NULL,
     canceled                 BOOLEAN      NOT NULL DEFAULT FALSE,
+    want_microscopist        BOOLEAN      NOT NULL DEFAULT FALSE,
+    want_statistician        BOOLEAN      NOT NULL DEFAULT FALSE,
+    redmine_ticket           INT UNSIGNED          DEFAULT NULL,
     FOREIGN KEY (user_id)    REFERENCES users(email),
     FOREIGN KEY (session_id) REFERENCES sessions(session_date),
     UNIQUE (user_id, session_id)

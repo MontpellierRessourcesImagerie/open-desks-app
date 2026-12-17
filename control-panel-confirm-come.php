@@ -2,46 +2,39 @@
 
 header("Content-Type: application/json");
 include("db.php");
-include("utils.php");
+include_once("utils.php");
 include("connect-ensure.php");
+include("control-panel-utils.php");
 
 $pdo = connect_db();
 requireAuthentication($pdo, "control-panel.php");
-$success = true;
-$msg = "";
+requirePostFields(["id"]);
 
-if (($_SERVER["REQUEST_METHOD"] !== "POST") || !isset($_POST)) {
-    $success = false;
-    $msg = "Invalid request method or no data received.";
-    echo json_encode(["success" => $success, "msg" => $msg]);
-    exit;
+$id = $_POST["id"];
+if (!isDigits($id)) {
+    jsonResponse(["success" => false, "msg" => "Invalid appointment ID."]);
 }
 
-$fields = ["email", "session_id"];
-if (!requiredData($fields)) {
-    $success = false;
-    $msg = "Missing required fields.";
-    echo json_encode(["success" => $success, "msg" => $msg]);
-    exit;
-}
-
-$session_id = $_POST["session_id"];
-$email      = $_POST["email"];
+// The username of the engineer confirming the presence is stored instead of a simple flag.
+$engineer = getAuthenticatedUser($pdo);
+$validator = $engineer['username'];
 
 try {
-    $sql = "UPDATE appointments SET has_come = TRUE WHERE user_id = :email AND session_id = :session_id";
+    $sql = "UPDATE appointments
+            SET has_come = TRUE, validated_by = :validator
+            WHERE id = :id AND canceled = FALSE";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
-        ':email'      => $email,
-        ':session_id' => $session_id
+        ':validator' => $validator,
+        ':id'        => (int) $id
     ]);
+    if ($stmt->rowCount() === 0) {
+        jsonResponse(["success" => false, "msg" => "No active appointment found with this ID."]);
+    }
 } catch (Exception $e) {
-    $success = false;
-    $msg = "Database error: " . $e->getMessage();
+    jsonResponse(["success" => false, "msg" => "Database error: " . $e->getMessage()]);
 }
 
 $pdo = null;
-echo json_encode(["success" => $success, "msg" => $msg, "s_id" => $session_id, "email" => $email]);
-unset($_POST);
-exit;
+jsonResponse(["success" => true, "msg" => "", "id" => (int) $id, "validated_by" => $validator]);
 ?>

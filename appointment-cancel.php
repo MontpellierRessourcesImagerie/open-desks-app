@@ -1,6 +1,6 @@
 <?php
 include("db.php");
-include("utils.php");
+include_once("utils.php");
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo "It looks like you reached this page in an unexpected way...";
@@ -29,6 +29,6 @@ if ($cancel_id && isSafeCharChain($cancel_id) && strlen($cancel_id) === 6) {
     unset($_POST);
 }
 
-header("Location: cancel.php?id=" . urlencode($cancel_id));
+header("Location: cancel.php?id=" . urlencode($cancel_id ?? ""));
 exit;
 ?>

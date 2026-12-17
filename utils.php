@@ -1,4 +1,3 @@
-
 <?php
 
 $monthsList = [
@@ -19,7 +18,13 @@ $monthsList = [
 
 $_TIME_START   = 14.0;
 $_TIME_END     = 18.0;
-$_RDV_DURATION = 0.5;
+$_RDV_DURATION = 1.0;
+
+/// Base URL of the Redmine tickets. The ticket's index is appended to it.
+$_REDMINE_ISSUES_URL = "https://dev.mri.cnrs.fr/issues/";
+
+/// Link to the website where visitors can get a QR-code to enter the campus.
+$_DUO_URL = "https://duo.dr13.cnrs.fr/visiteur/index";
 
 /**
  * Generates an array of time laps between two given times.
@@ -42,6 +47,80 @@ function make_laps(float $start, float $end, float $duration): array {
     }
 
     return $laps;
+}
+
+/**
+ * Finds the index of the time slot (as produced by 'make_laps') containing a given time.
+ * Times that are not exactly on a slot's start (ex: '14:30' with 1h slots, from an older configuration)
+ * are attributed to the slot in which they fall.
+ *
+ * @param string $time The time to locate, formatted as 'HH:MM' or 'HH:MM:SS'.
+ * @return int The index of the slot, or -1 if the time is outside of the session's hours.
+ */
+function slotIndexForTime(string $time): int {
+    global $_TIME_START, $_TIME_END, $_RDV_DURATION;
+    $parts = explode(':', $time);
+    if (count($parts) < 2) { return -1; }
+    $hours = (int)$parts[0] + ((int)$parts[1]) / 60.0;
+    if ($hours < $_TIME_START || $hours >= $_TIME_END) { return -1; }
+    return (int) floor(($hours - $_TIME_START) / $_RDV_DURATION + 1e-9);
+}
+
+/**
+ * Checks that a string is a valid date formatted as 'Y-m-d'.
+ *
+ * @param string $dateString The string to check.
+ * @return bool True if the date is valid, false otherwise.
+ */
+function isValidDateString($dateString) {
+    if (!is_string($dateString)) { return false; }
+    $date = DateTime::createFromFormat('!Y-m-d', $dateString);
+    return $date !== false && $date->format('Y-m-d') === $dateString;
+}
+
+/**
+ * Checks that a value only contains digits (without requiring the 'ctype' extension).
+ *
+ * @param mixed $value The value to check.
+ * @return bool True if the value is a non-empty string of digits (or a non-negative int).
+ */
+function isDigits($value): bool {
+    if (!is_string($value) && !is_int($value)) { return false; }
+    return preg_match('/^\d+$/', (string)$value) === 1;
+}
+
+/**
+ * Counts the characters of a UTF-8 string (without requiring the 'mbstring' extension).
+ *
+ * @param string $text The string to measure.
+ * @return int The number of characters.
+ */
+function utf8Length(string $text): int {
+    return (int) preg_match_all('/./us', $text);
+}
+
+/**
+ * Sends a JSON response and stops the script.
+ *
+ * @param array $data The data to encode in the response.
+ */
+function jsonResponse(array $data) {
+    if (!headers_sent()) {
+        header("Content-Type: application/json");
+    }
+    echo json_encode($data);
+    exit;
+}
+
+/**
+ * Converts a value received from a form (checkbox or "true"/"false" string) to a boolean.
+ *
+ * @param mixed $value The value received.
+ * @return bool
+ */
+function formBool($value) {
+    if ($value === null) { return false; }
+    return in_array(strtolower((string)$value), ['1', 'true', 'on', 'yes'], true);
 }
 
 /**
@@ -107,6 +186,7 @@ function isSafeFile($target) {
     }
     $r_path = realpath($target);
     $s_path = realpath(".");
+    if ($r_path === false) { return false; }
     return str_starts_with($r_path, $s_path);
 }
 

@@ -1,7 +1,7 @@
 <?php
 
 include("db.php");
-include("utils.php");
+include_once("utils.php");
 
 if (($_SERVER["REQUEST_METHOD"] !== "POST") || !isset($_POST)) {
     header("Location: .");

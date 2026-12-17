@@ -1,9 +1,10 @@
 <?php
 
     include("db.php");
-    include("extract-sessions.php");
+    include_once("extract-sessions.php");
     include("index-announcement.php");
-    global $_TIME_START, $_TIME_END, $_RDV_DURATION;
+    include("page-parts.php");
+    global $_TIME_START, $_TIME_END, $_RDV_DURATION, $_DUO_URL;
 
     $pdo          = connect_db();
     $sessionData  = get_sessions_map($pdo);
@@ -18,33 +19,14 @@
 ?>
 
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Open-desks MRI-CIA</title>
-    <link rel="stylesheet" type="text/css" href="index-style-desktop.css">
-    <link rel="stylesheet" type="text/css" href="index-style-mobile.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lilita+One">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Yaldevi">
-    <link rel="icon" type="image/png" sizes="32x32" href="./data/medias/logo-mri.png">
-</head>
+<html lang="en">
+<?php render_head("Open-desks MRI-CIA", ["index-style-desktop.css", "index-style-mobile.css"]); ?>
 
 <body>
 
     <!-- MAIN HEADER -->
-    <div id="navbar">
-        <div id="logo_container">
-            <a href=".">
-                <img src="./data/medias/logo-mri.png" alt="Home">
-            </a>
-        </div>
-    </div>
-
-    <div id="title">
-        <span>Open-desks</span>
-        <br>
-        <span>by MRI-CIA</span>
-    </div>
+    <?php render_navbar(); ?>
+    <?php render_title("by MRI-CIA"); ?>
 
     <!-- ANNOUNCEMENT -->
 
@@ -68,6 +50,7 @@
         <span>Upcoming sessions</span>
     </div>
     <div id="sessions"></div>
+    <div id="sessions_scrollbar"><div id="sessions_scrollbar_thumb"></div></div>
 
 
     <!-- BOOKING -->
@@ -80,22 +63,21 @@
                 <span class="session_info" id="session_date">---</span>
                 <span class="session_info" id="session_duration">14h → 18h</span>
                 <span class="session_info" id="session_location">---</span>
+                <span class="session_info" id="session_statistician">📊 A statistician will be present</span>
             </div>
         </div>
 
         <form action="./appointment-confirm.php" method="POST" enctype="multipart/form-data" id="booking_form">
-            <table>
-                <tr>
-                    <td>
-                        <label for="first_name">First name</label>
-                        <input type="text" id="first_name" name="first_name" required>
-                    </td>
-                    <td>
-                        <label for="last_name">Last name</label>
-                        <input type="text" id="last_name" name="last_name" required>
-                    </td>
-                </tr>
-            </table>
+            <div class="name_row">
+                <div>
+                    <label for="first_name">First name</label>
+                    <input type="text" id="first_name" name="first_name" required>
+                </div>
+                <div>
+                    <label for="last_name">Last name</label>
+                    <input type="text" id="last_name" name="last_name" required>
+                </div>
+            </div>
 
             <label for="email">Email address</label>
             <input type="email" id="email" name="email" required><br>
@@ -112,7 +94,7 @@
             <label for="reason">How can we help you?</label>
             <textarea id="reason" name="reason" rows="12" cols="50" placeholder="Max 8192 characters."></textarea><br>
 
-            <label id="lbl_data_link" for="dataLink">Attach a <a href="https://filesender.renater.fr/">FileSender</a> link or an SFTP path:
+            <label id="lbl_data_link" for="dataLink">Attach a link to your data (<a href="https://filesender.renater.fr/">FileSender</a>, SFTP path, cloud share, ...):
                 <a href="https://www.mri.cnrs.fr/images/documents/sFTP.pdf"><img 
                     id="question" 
                     src="./data/medias/question-line.svg" 
@@ -128,6 +110,12 @@
             <input type="checkbox" id="notFromCampus" name="notFromCampus">
             <label for="notFromCampus">I'm on the <u>Route de Mende</u> campus</label><br>
 
+            <input type="checkbox" id="wantMicroscopist" name="wantMicroscopist">
+            <label for="wantMicroscopist">I would like a microscopist to be present</label><br>
+
+            <input type="checkbox" id="wantStatistician" name="wantStatistician">
+            <label for="wantStatistician">I would like a statistician to be present</label><br>
+
             <input id="sessionID" name="sessionID" type="hidden">
 
             <input id="company" name="company" type="text">
@@ -137,6 +125,18 @@
 
           <div id="sub_failed">
             <span>A required field is either missing or incorrect.</span>
+          </div>
+
+          <div id="usb_modal" class="modal_backdrop">
+            <div class="modal_box">
+                <b>💡 Did you know?</b>
+                <p>
+                    Coming with a USB drive is fine, but if you send us your images <b>before the session</b>
+                    (with a FileSender link or on the SFTP), we can have a look at them beforehand.
+                    It saves a lot of time during the session, which can then be fully dedicated to your problem.
+                </p>
+                <button type="button">Got it!</button>
+            </div>
           </div>
 
     </div>
@@ -167,6 +167,15 @@
                     <a target="_blank" href="https://www.github.com/MontpellierRessourcesImagerie">GitHub MRI</a>
                 </td>
             </tr>
+
+            <tr>
+                <td>
+                    <a target="_blank" href="https://src.koda.cnrs.fr/mri-cia"><img alt="gitlab icon" src="./data/medias/gitlab-icon.png"/></a>
+                </td>
+                <td>
+                    <a target="_blank" href="https://src.koda.cnrs.fr/mri-cia">GitLab MRI-CIA</a>
+                </td>
+            </tr>
             
             <tr>
                 <td>
@@ -179,10 +188,10 @@
 
             <tr>
                 <td>
-                    <a target="_blank" href="https://duo.dr13.cnrs.fr/visiteur/index"><img alt="QR code icon" src="./data/medias/qr_code.png"/></a>
+                    <a target="_blank" href="<?php echo $_DUO_URL; ?>"><img alt="QR code icon" src="./data/medias/qr_code.png"/></a>
                 </td>
                 <td>
-                    <a target="_blank" href="https://duo.dr13.cnrs.fr/visiteur/index">Access QR-code</a>
+                    <a target="_blank" id="duo_link" href="<?php echo $_DUO_URL; ?>">Access QR-code</a>
                 </td>
             </tr>
 
@@ -214,6 +223,7 @@
             "appointments": <?php echo $appointments; ?>
         }
     </script>
+    <script id="common-js" type="text/javascript" src="common.js"></script>
     <script id="finish-js" type="text/javascript" src="index-builder.js"></script>
     <script id="events-js" type="text/javascript" src="index-event-listeners.js"></script>
 

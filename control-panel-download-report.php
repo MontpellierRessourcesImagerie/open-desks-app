@@ -10,7 +10,7 @@ requireAuthentication($pdo, "control-panel.php");
 
 $output = fopen('php://output', 'w');
 
-fputcsv($output, ["Session Date", "Session Location", "Engineers", "User Email", "First Name", "Last Name", "Institute", "Team", "Problem Description", "Time Start", "Was Present?"]);
+fputcsv($output, ["Session Date", "Session Location", "Engineers", "User Email", "First Name", "Last Name", "Institute", "Team", "Problem Description", "Time Start", "Was Present?", "Validated By", "Microscopist Requested", "Statistician Requested", "Statistician Present", "Redmine Ticket"]);
 
 $query = $pdo->query("
     SELECT 
@@ -24,7 +24,12 @@ $query = $pdo->query("
         u.team,
         a.problem_description,
         a.time_start,
-        a.has_come
+        a.has_come,
+        a.validated_by,
+        a.want_microscopist,
+        a.want_statistician,
+        s.statistician,
+        a.redmine_ticket
     FROM sessions s
     INNER JOIN appointments a ON s.session_date = a.session_id
     INNER JOIN users u ON a.user_id = u.email

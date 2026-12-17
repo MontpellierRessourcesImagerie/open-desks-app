@@ -7,7 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET)) {
 }
 
 include("db.php");
-include("utils.php");
+include_once("utils.php");
 $pdo = connect_db();
 
 $cancel_id = $_GET['id'] ?? null;
@@ -25,6 +25,8 @@ if ($cancel_id && isSafeCharChain($cancel_id) && strlen($cancel_id) === 6) {
     if (!$appointment) {
         $error = "Invalid cancellation link.";
     }
+} else {
+    $error = "Invalid cancellation link.";
 }
 
 $pdo = null;
@@ -40,12 +42,10 @@ function isPast($date) {
 <head>
     <meta charset="UTF-8">
     <title>Cancel Appointment</title>
-    <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Yaldevi">
     <link rel="icon" type="image/png" sizes="32x32" href="./data/medias/logo-mri.png">
     <link rel="stylesheet" type="text/css" href="cancel.css">
-</head>
 </head>
 <body>
 <div id="cancel-container">
@@ -53,7 +53,7 @@ function isPast($date) {
         <div class="error"><?= htmlspecialchars($error) ?></div>
 
     <?php elseif ($appointment['canceled']): ?>
-        <div class="info">This appointment has been canceled. <br>Please book a new one if needed.</div>
+        <div class="info">✅ This appointment has been canceled. <br>Please book a new one if needed.</div>
 
     <?php elseif (isPast($appointment['session_id'])): ?>
         <div class="info">This appointment has already taken place and can no longer be canceled.</div>
@@ -61,8 +61,8 @@ function isPast($date) {
     <?php else: ?>
         <div class="appointment-details">
             <h2>Appointment Details</h2>
-            <p><strong>Date:</strong> <?= htmlspecialchars($appointment['session_id']) ?></p>
-            <p><strong>Start time:</strong> <?= htmlspecialchars($appointment['time_start']) ?></p>
+            <p><strong>Date:</strong> <?= htmlspecialchars(makeLitteralDate($appointment['session_id'])) ?></p>
+            <p><strong>Start time:</strong> <?= htmlspecialchars(substr($appointment['time_start'], 0, 5)) ?></p>
             <p><strong>Problem:</strong> <?= nl2br(htmlspecialchars($appointment['problem_description'])) ?></p>
         </div>
 

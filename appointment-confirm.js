@@ -25,6 +25,8 @@ function generateICS() {
     const title    = "Open-desk session";
     const location = splitted[2]; // Room name
 
+    // Times are written without the 'Z' suffix: they are local times, not UTC.
+    const stamp     = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
     const startDate = `${year}${month}${day}T${hour}${minute}00`;
     const endDate = `${year}${month}${day}T${(parseInt(hour) + 1).toString().padStart(2, "0")}${minute}00`;
 
@@ -33,9 +35,9 @@ VERSION:2.0
 PRODID:-//Custom ICS Generator//EN
 BEGIN:VEVENT
 UID:${Date.now()}@example.com
-DTSTAMP:${startDate}Z
-DTSTART:${startDate}Z
-DTEND:${endDate}Z
+DTSTAMP:${stamp}
+DTSTART:${startDate}
+DTEND:${endDate}
 SUMMARY:${title}
 LOCATION:${location}
 DESCRIPTION:Open-desk session organized by the MRI-CIA (https://www.mri.cnrs.fr).
@@ -130,10 +132,20 @@ function makeAlreadyBooked() {
 }
 
 /**
+ * Called to build a page indicating that the requested time slot is already full.
+ */
+function makeSlotFull() {
+    info_box.className   = "already";
+    qr_box.style.display = "none";
+    info_box.innerHTML   = "Sorry, the time slot you requested is already full. Please go back and choose another time slot or another session.";
+}
+
+/**
  * Grabs the success code from the PHP script and calls the appropriate function.
  * | -1: error
  * |  0: already booked
  * |  1: success
+ * |  2: time slot already full
  */
 function main() {
     let code = parseInt(success);
@@ -146,6 +158,9 @@ function main() {
             break;
         case 0:
             makeAlreadyBooked();
+            break;
+        case 2:
+            makeSlotFull();
             break;
         default:
             makeError();

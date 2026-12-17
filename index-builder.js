@@ -9,26 +9,10 @@
  *        + year: The year of the session. (int of length 4)
  *        + location: The location of the session. (str)
  *        + n_engineers: The number of engineers that can be booked for the session. (int)
+ *        + statistician: Whether a statistician will be present during the session. (bool)
  *    - appointments: A dictionary where the key is the session ID (date of the session "yyyy-mm-dd") and the value is a list of integers representing the number of engineers booked for each time slot.
  *                    The length of this array is always equal to the length of 'timeSlots'.
  */
-
-/// Used to convert month index to string before displaying the session details.
-const _MONTHS_LIST = [
-    '---',
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December'
-];
 
 /// Color used as background color for errors in the form.
 const _ERROR_COLOR = "#ffc7c7";
@@ -59,6 +43,60 @@ function main() {
 
     unpack_sessions(sessionsData, appointments, timeSlots);
     init_active_session();
+    setup_carousel_scrollbar();
+}
+
+/**
+ * Synchronizes the custom scrollbar displayed below the sessions' carousel (only visible on small screens,
+ * where browsers hide native scrollbars until the user scrolls).
+ * The thumb reflects the visible part of the carousel, and can be dragged to scroll it.
+ */
+function setup_carousel_scrollbar() {
+    const carousel = document.getElementById('sessions');
+    const track    = document.getElementById('sessions_scrollbar');
+    const thumb    = document.getElementById('sessions_scrollbar_thumb');
+    if (carousel === null || track === null || thumb === null) { return; }
+
+    function refresh() {
+        const overflow = carousel.scrollWidth > carousel.clientWidth + 1;
+        track.classList.toggle('needed', overflow);
+        if (!overflow) { return; }
+        const ratio      = carousel.clientWidth / carousel.scrollWidth;
+        const thumbWidth = Math.max(track.clientWidth * ratio, 30);
+        const maxScroll  = carousel.scrollWidth - carousel.clientWidth;
+        const progress   = maxScroll > 0 ? carousel.scrollLeft / maxScroll : 0;
+        thumb.style.width = thumbWidth + 'px';
+        thumb.style.transform = 'translateX(' + ((track.clientWidth - thumbWidth) * progress) + 'px)';
+    }
+
+    // Dragging the thumb (or touching the track) scrolls the carousel.
+    function scrollTo(clientX) {
+        const rect     = track.getBoundingClientRect();
+        const progress = Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1);
+        carousel.scrollLeft = progress * (carousel.scrollWidth - carousel.clientWidth);
+    }
+    track.addEventListener('pointerdown', (event) => {
+        track.setPointerCapture(event.pointerId);
+        // The snapping of the blocks (mobile) would fight against the dragging: disabled until released.
+        carousel.style.scrollSnapType = 'none';
+        scrollTo(event.clientX);
+        const move = (e) => scrollTo(e.clientX);
+        const stop = () => {
+            carousel.style.scrollSnapType = '';
+            track.removeEventListener('pointermove', move);
+            track.removeEventListener('pointerup', stop);
+            track.removeEventListener('pointercancel', stop);
+        };
+        track.addEventListener('pointermove', move);
+        track.addEventListener('pointerup', stop);
+        track.addEventListener('pointercancel', stop);
+    });
+
+    carousel.addEventListener('scroll', refresh, { passive: true });
+    window.addEventListener('resize', refresh);
+    // The active block changes size when another session is selected.
+    carousel.addEventListener('click', () => setTimeout(refresh, 0));
+    refresh();
 }
 
 
@@ -67,6 +105,7 @@ function main() {
 /**
  * Updates the dropdown list of the form with the number of attendees for each time slot.
  * The number is preprocessed in PHP and passed to the client as a dictionary.
+ * Slots that already have as many attendees as engineers are full and can't be selected.
  * 
  * Arguments:
  *   - appointments (dict): The dictionary containing the number of attendees for each time slot.
@@ -76,15 +115,30 @@ function main() {
  */
 function update_n_attendees(appointments, timeSlots, sessionID, n_engineers) {
     let dropdown = document.getElementById('appointmentTime');
+    let submit   = document.getElementById('book_ok');
     dropdown.options.length = 0;
+    let n_available = 0;
     for (let i = 0 ; i < timeSlots.length ; i++) {
         let new_option = document.createElement('option');
         let n_rdv = appointments[sessionID][i];
+        let full  = n_rdv >= n_engineers;
         let prs_ppl = n_rdv > 1 ? "people" : "person";
-        new_option.text = timeSlots[i] + " - (already " + n_rdv + " " + prs_ppl + " for " + n_engineers + " engineers)";
+        let eng = n_engineers > 1 ? "engineers" : "engineer";
         new_option.value = timeSlots[i];
+        if (full) {
+            new_option.text = timeSlots[i] + " - FULL";
+            new_option.disabled = true;
+        } else {
+            new_option.text = timeSlots[i] + " - (already " + n_rdv + " " + prs_ppl + " for " + n_engineers + " " + eng + ")";
+            n_available += 1;
+        }
         dropdown.add(new_option);
     }
+    // Select the first slot that is not full.
+    let first_free = Array.from(dropdown.options).findIndex(o => !o.disabled);
+    dropdown.selectedIndex = first_free;
+    submit.disabled = (n_available === 0);
+    submit.value = (n_available === 0) ? "This session is full" : "Submit";
 }
 
 /**
@@ -99,11 +153,12 @@ function update_n_attendees(appointments, timeSlots, sessionID, n_engineers) {
  *   - year (int): The year of the session.
  *   - location (str): The location of the session.
  *   - n_engineers (int): The number of engineers that can be booked for the session.
+ *   - statistician (bool): Whether a statistician will be present during the session.
  *   - sessionID (str): The date of the session, which is the primary key in the DB.
  *   - appointments (dict): The dictionary containing the number of attendees for each time slot.
  *   - timeSlots (list): The list of time slots available for booking.
  */
-function add_session(root, day, month, year, location, n_engineers, sessionID, appointments, timeSlots) {
+function add_session(root, day, month, year, location, n_engineers, statistician, sessionID, appointments, timeSlots) {
     // Padded day in [01, 31] of the session.
     let str_day = day.toString().padStart(2, '0');
     let date_txt = document.createElement("span");
@@ -130,11 +185,20 @@ function add_session(root, day, month, year, location, n_engineers, sessionID, a
     session.appendChild(month_block);
     session.appendChild(day_block);
 
+    if (statistician) {
+        let badge = document.createElement("span");
+        badge.className = "statistician_badge";
+        badge.title = "A statistician will be present";
+        badge.textContent = "📊";
+        session.appendChild(badge);
+    }
+
     // Adding the event listener to the session block.
     session.addEventListener('click', (event) => {
         let blocks = document.getElementsByClassName('session_block');
         let details_date = document.getElementById('session_date');
         let details_loc = document.getElementById('session_location');
+        let details_stat = document.getElementById('session_statistician');
         let sID_block = document.getElementById('sessionID');
         // Reset all blocks and set the clicked one as active.
         for (let i = 0 ; i < blocks.length ; i++) {
@@ -144,7 +208,8 @@ function add_session(root, day, month, year, location, n_engineers, sessionID, a
         // Update details
         let litteral_date = str_day + " " + _MONTHS_LIST[month] + " " + year.toString();
         details_date.innerHTML = litteral_date;
-        details_loc.innerHTML = location;
+        details_loc.textContent = location;
+        details_stat.style.display = statistician ? "block" : "none";
         // Update the form
         sID_block.value = sessionID;
         update_n_attendees(appointments, timeSlots, sessionID, n_engineers);
@@ -181,6 +246,7 @@ function unpack_sessions(data, appointments, timeSlots) {
             year,
             info['location'],
             info['n_engineers'],
+            info['statistician'],
             session_id,
             appointments,
             timeSlots

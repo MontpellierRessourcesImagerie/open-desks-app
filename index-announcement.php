@@ -23,7 +23,7 @@ function fetch_announcement($pdo) {
  */
 function make_announcement($pdo) {
     $message = fetch_announcement($pdo);
-    if ($message === false || $message === null || $message === "") {
+    if (!is_string($message) || trim($message) === "") {
         return "";
     }
     $message = htmlspecialchars($message, ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -34,18 +34,15 @@ function make_announcement($pdo) {
 
 /**
  * Updates or creates an announcement message in the database.
- * If the message is empty, it will be set to NULL in the database.
+ * If the message is empty (or only made of spaces), it will be set to NULL in the database.
+ * The row (id = 1) is created if it doesn't exist yet, and updated otherwise, whatever its current value is.
  */
 function update_announcement($pdo, $message) {
-    $message = ($message === "") ? null : $message;
-    $stmt = $pdo->query("SELECT COUNT(*) FROM global");
-    $rowCount = $stmt->fetchColumn();
+    $message = trim((string)$message);
+    $message = ($message === "") ? null : preg_replace('/^(.{512}).*$/us', '$1', $message);
 
-    if ($rowCount > 0) {
-        $sql = "UPDATE global SET message = :message WHERE id = 1";
-    } else {
-        $sql = "INSERT INTO global (id, message) VALUES (1, :message)";
-    }
+    $sql = "INSERT INTO global (id, message) VALUES (1, :message)
+            ON DUPLICATE KEY UPDATE message = VALUES(message)";
 
     $stmt = $pdo->prepare($sql);
     $stmt->bindValue(":message", $message, $message === null ? PDO::PARAM_NULL : PDO::PARAM_STR);

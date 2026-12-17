@@ -30,12 +30,14 @@ $cancel_id = generateSafeAsciiString(6);
 $success = addUserAndAppointment($pdo, $cancel_id);
 $infos = getInfos($pdo);
 
-$splitted = explode(";", $infos); // "date;time;place;sessionID"
+$splitted = array_map(fn($x) => htmlspecialchars($x, ENT_QUOTES), explode(";", $infos) + ["", "", "", ""]); // "date;time;place;sessionID"
 $date = "<div id='date_block'>" . "<span id='date'>🗓️ &nbsp;" . $splitted[0] . "</span><br>" . "<span id='time'>🕒 &nbsp;" . $splitted[1] . "</span><br>" . "<span id='place'>📍 &nbsp;" . $splitted[2] . "</span>" . "</div>";
 $notFromCampus = isset($_POST['notFromCampus']); // a checkbox is set only if checked in the form.
 
 $pdo = null;
 unset($_POST);
+
+$jsFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 
 ?>
 
@@ -67,7 +69,7 @@ unset($_POST);
             <li><b>Valideur:</b> MRI - Volker BAECKER</li>
         </ul>
         <br>
-        <a target="_blank" href="https://duo.dr13.cnrs.fr/visiteur/index" id="qr_button" class="btn">Generate a QR-Code</a>
+        <a target="_blank" href="<?php echo $_DUO_URL; ?>" id="qr_button" class="btn">Generate a QR-Code</a>
     </div>
 
     <div id="button-container">
@@ -77,11 +79,11 @@ unset($_POST);
     <div id="toast" class="toast"></div>
 
     <script text="text/javascript">
-        const success = '<?php echo $success; ?>';
-        const msg     = "<?php echo $date; ?>";
-        const qr_code = '<?php echo $notFromCampus; ?>';
-        const data    = "<?php echo $infos; ?>";
-        const cancel_id = '<?php echo $cancel_id; ?>';
+        const success   = <?php echo json_encode((string)$success, $jsFlags); ?>;
+        const msg       = <?php echo json_encode($date, $jsFlags); ?>;
+        const qr_code   = <?php echo json_encode($notFromCampus ? "1" : "0", $jsFlags); ?>;
+        const data      = <?php echo json_encode($infos, $jsFlags); ?>;
+        const cancel_id = <?php echo json_encode($cancel_id, $jsFlags); ?>;
     </script>
     <script type="text/javascript" src="appointment-confirm.js"></script>
 </div>

@@ -1,7 +1,7 @@
-
 <?php
 
-include("utils.php");
+include_once("utils.php");
+include_once("extract-sessions.php");
 
 /**
  * Checks if the first name is valid.
@@ -58,14 +58,16 @@ function isValidReason($str, $sz) {
 }
 
 /**
- * Checks if the string is a valid link with the HTTP(S) or (S)FTP protocol.
+ * Checks if the string can be used as a link to the user's data.
+ * Any kind of link or path is accepted (FileSender, SFTP, cloud shares, ...),
+ * as long as it is not empty and fits in the database's column.
  * 
  * @param string $text The string to check.
- * @return bool True if the string is a link, false otherwise.
+ * @return bool True if the string is acceptable, false otherwise.
  */
 function isValidLink($text) {
-    $urlRegex = "/(\b(https?|s?ftp):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+&@#\/%=~_|])|(\bwww\.[\S]+(\b|$))|(\b[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b)/i";
-    return preg_match($urlRegex, $text);
+    $text = trim($text);
+    return $text !== "" && utf8Length($text) <= 255;
 }
 
 /**
@@ -88,15 +90,15 @@ function isValidTime($time) {
  * @return bool True if all the fields are valid, false otherwise.
  */
 function checkValidity() {
-    if (!isValidFirstName($_POST['first_name']))                          { echo $_POST['first_name']; return false; }
-    if (!isValidLastName($_POST['last_name']))                            { echo $_POST['last_name']; return false; }
-    if (!isValidEmail($_POST['email']))                                   { echo $_POST['email']; return false; }
-    if (!containsSomething($_POST['team']))                               { echo $_POST['team']; return false; }
-    if (!containsSomething($_POST['institute']))                          { echo $_POST['institute']; return false; }
-    if (!isValidTime($_POST['appointmentTime']))                          { echo $_POST['appointmentTime']; return false; }
-    if (!isValidReason($_POST['reason'], 8192))                           { echo $_POST['reason']; return false; }
-    if (isset($_POST['dataLink']) && !isValidLink($_POST['dataLink']))    { echo $_POST['dataLink']; return false; }
-    if (isset($_POST['company']) && containsSomething($_POST['company'])) { echo $_POST['company']; return false; }
+    if (!isValidFirstName($_POST['first_name']))                          { echo htmlspecialchars($_POST['first_name']); return false; }
+    if (!isValidLastName($_POST['last_name']))                            { echo htmlspecialchars($_POST['last_name']); return false; }
+    if (!isValidEmail($_POST['email']))                                   { echo htmlspecialchars($_POST['email']); return false; }
+    if (!containsSomething($_POST['team']))                               { echo htmlspecialchars($_POST['team']); return false; }
+    if (!containsSomething($_POST['institute']))                          { echo htmlspecialchars($_POST['institute']); return false; }
+    if (!isValidTime($_POST['appointmentTime']))                          { echo htmlspecialchars($_POST['appointmentTime']); return false; }
+    if (!isValidReason($_POST['reason'], 8192))                           { echo htmlspecialchars($_POST['reason']); return false; }
+    if (isset($_POST['dataLink']) && !isValidLink($_POST['dataLink']))    { echo htmlspecialchars($_POST['dataLink']); return false; }
+    if (isset($_POST['company']) && containsSomething($_POST['company'])) { echo htmlspecialchars($_POST['company']); return false; }
     return true;
 }
 
@@ -118,24 +120,70 @@ function addUser($pdo) {
 }
 
 /**
+ * Checks whether the user already has a (non canceled) appointment for the requested session.
+ *
+ * @return bool True if the user already booked this session.
+ */
+function hasActiveAppointment($pdo) {
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM appointments WHERE user_id = ? AND session_id = ? AND canceled = FALSE");
+    $stmt->execute([$_POST['email'], $_POST['sessionID']]);
+    return (int)$stmt->fetchColumn() > 0;
+}
+
+/**
+ * Checks whether the requested time slot still has room for a new appointment.
+ * A slot is full when it contains as many (non canceled) appointments as there are engineers.
+ *
+ * @return bool True if the slot is full (or the session doesn't exist), false otherwise.
+ */
+function isSlotFull($pdo) {
+    // "FOR UPDATE" locks the session's row: two simultaneous bookings can't both take the last place.
+    $stmt = $pdo->prepare("SELECT n_engineers FROM sessions WHERE session_date = ? FOR UPDATE");
+    $stmt->execute([$_POST['sessionID']]);
+    $n_engineers = $stmt->fetchColumn();
+    if ($n_engineers === false) { return true; }
+    return count_appointments_in_slot($pdo, $_POST['sessionID'], $_POST['appointmentTime']) >= (int)$n_engineers;
+}
+
+/**
  * Adds an appointment if the user didn't already book one for the same session.
+ * If the user had booked this session before but canceled, the canceled appointment is reactivated with the new data.
  * @return int 1 if the appointment was added, 0 otherwise.
  */
 function addAppointment($pdo, $cancel_id) {
-    $meetingSql = "INSERT IGNORE INTO appointments 
-                (user_id, session_id, problem_description, time_start, images_link, cancel_id) 
-                VALUES (:user_id, :session_id, :problem_description, :time_start, :images_link, :cancel_id)";
-
-    $link = isset($_POST['dataLink']) ? $_POST['dataLink'] : "";
-    $stmt = $pdo->prepare($meetingSql);
-    $stmt->execute([
+    $params = [
         ':user_id'             => $_POST['email'],
         ':session_id'          => $_POST['sessionID'],
         ':time_start'          => $_POST['appointmentTime'],
         ':problem_description' => $_POST['reason'],
-        ':images_link'         => $link,
-        ':cancel_id'           => $cancel_id
-    ]);
+        ':images_link'         => isset($_POST['dataLink']) ? trim($_POST['dataLink']) : "",
+        ':cancel_id'           => $cancel_id,
+        ':want_microscopist'   => isset($_POST['wantMicroscopist']) ? 1 : 0,
+        ':want_statistician'   => isset($_POST['wantStatistician']) ? 1 : 0
+    ];
+
+    // Reactivates a canceled appointment (the pair user/session is unique in the table).
+    $reactivateSql = "UPDATE appointments
+                      SET problem_description = :problem_description,
+                          time_start          = :time_start,
+                          images_link         = :images_link,
+                          cancel_id           = :cancel_id,
+                          want_microscopist   = :want_microscopist,
+                          want_statistician   = :want_statistician,
+                          canceled            = FALSE,
+                          has_come            = FALSE,
+                          validated_by        = NULL
+                      WHERE user_id = :user_id AND session_id = :session_id AND canceled = TRUE";
+    $stmt = $pdo->prepare($reactivateSql);
+    $stmt->execute($params);
+    if ($stmt->rowCount() > 0) { return 1; }
+
+    $meetingSql = "INSERT IGNORE INTO appointments 
+                (user_id, session_id, problem_description, time_start, images_link, cancel_id, want_microscopist, want_statistician, has_come) 
+                VALUES (:user_id, :session_id, :problem_description, :time_start, :images_link, :cancel_id, :want_microscopist, :want_statistician, FALSE)";
+
+    $stmt = $pdo->prepare($meetingSql);
+    $stmt->execute($params);
 
     return $stmt->rowCount();
 }
@@ -144,14 +192,26 @@ function addAppointment($pdo, $cancel_id) {
  * Adds a user and an appointment.
  * @return int 1 if the user and the appointment were added, 
  *             0 if the user already booked for this session,
+ *             2 if the requested time slot is already full,
  *             -1 if an error occurred.
  */
 function addUserAndAppointment($pdo, $cancel_id) {
     try {
+        $pdo->beginTransaction();
+        if (hasActiveAppointment($pdo)) {
+            $pdo->rollBack();
+            return 0;
+        }
+        if (isSlotFull($pdo)) {
+            $pdo->rollBack();
+            return 2;
+        }
         addUser($pdo);
-        return addAppointment($pdo, $cancel_id);
+        $added = addAppointment($pdo, $cancel_id);
+        $pdo->commit();
+        return $added;
     } catch (Exception $e) {
-        echo $e->getMessage();
+        if ($pdo->inTransaction()) { $pdo->rollBack(); }
         error_log("Error while inserting user and appointment: " . $e->getMessage());
         return -1;
     }

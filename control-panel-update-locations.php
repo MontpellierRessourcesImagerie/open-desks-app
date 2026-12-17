@@ -2,7 +2,7 @@
 
 header("Content-Type: application/json");
 include("db.php");
-include("utils.php");
+include_once("utils.php");
 include("connect-ensure.php");
 
 if (($_SERVER["REQUEST_METHOD"] !== "POST") || !isset($_POST)) {
@@ -43,7 +43,6 @@ try {
     $stmt = $pdo->prepare($sql);
     $stmt->execute(['location_name' => $location_name]);
 } catch (Exception $e) {
-    $pdo->rollBack();
     $success = false;
 }
 

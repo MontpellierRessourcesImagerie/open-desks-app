@@ -1,31 +1,4 @@
 @media (max-width: 950px) {
-    #navbar {
-        display: flex;
-        height: 20px;
-    }
-    
-    #logo_container {
-        width: 100%;
-    }
-
-    #logo_container img {
-        position: relative;
-        height: 35px;
-        width: 35px;
-        transform: none;
-        border: solid 8px white;
-        margin-left: 50%;
-        transform: translateX(-50%);
-    }
-
-    #title>span:first-child {
-        font-size: 4em;
-    }
-
-    #title>span:last-child {
-        font-size: 2em;
-    }
-
     #introduction {
         width: 100%;
         padding: 0;
@@ -84,21 +57,41 @@
     }
 
     #sessions {
+        scroll-snap-type: x proximity;
+    }
+
+    .session_block {
         scroll-snap-align: center;
+    }
+
+    /* Native scrollbars are hidden by mobile browsers: a custom one is displayed instead. */
+    #sessions {
+        scrollbar-width: none;
     }
 
     #sessions::-webkit-scrollbar {
         display: none;
     }
 
-    #sessions {
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-        scrollbar-width: none;
+    #sessions_scrollbar.needed {
+        display: block;
+        position: relative;
+        width: 70%;
+        height: 8px;
+        margin: 0 auto 20px auto;
+        background-color: #eee;
+        border-radius: 4px;
+        touch-action: none;
+        cursor: pointer;
     }
 
-    #sessions {
-        -ms-overflow-style: none;
+    #sessions_scrollbar_thumb {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        background-color: #999;
+        border-radius: 4px;
     }
 
     #pinpoint {
@@ -108,5 +101,10 @@
 
     #details {
         margin-left: 0;
+    }
+
+    .name_row {
+        flex-direction: column;
+        gap: 0;
     }
 }
