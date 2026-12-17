@@ -8,13 +8,38 @@
 
 ---
 
-## Install the application
+## Requirements
 
-- Copy all the files except `od-reset-tables.sql`, `od-migrate-v2.sql` and `to-do.txt` to the server's folder.
-- Update de database's name in `od-reset-tables.sql`.
-- Inject the content of `od-reset-tables.sql` in the database.
-- Update the content of `db-config.php` with the correct database, user and password.
-- Go right away on the "signup.php" page and create an account.
+- PHP 8.0 or later, with the `pdo_mysql` extension (no other extension needed).
+- MariaDB 10.2 or later (the migration script uses MariaDB's `ADD COLUMN IF NOT EXISTS`).
+- HTTPS on the server: the connection cookie of the control panel is only sent over HTTPS (browsers make an exception for `localhost`, see "Test locally").
+
+## Install the application (new server)
+
+1. Create the database and its user (replace the password):
+```sql
+CREATE DATABASE IF NOT EXISTS mri_cia_open_desks CHARACTER SET utf8mb4;
+CREATE USER IF NOT EXISTS 'mri_cia_open_desks'@'localhost' IDENTIFIED BY 'the-password';
+GRANT ALL PRIVILEGES ON mri_cia_open_desks.* TO 'mri_cia_open_desks'@'localhost';
+```
+2. Create the tables (update the database's name at the top of the file if it is not `mri_cia_open_desks`):
+```bash
+sudo mariadb < od-reset-tables.sql
+```
+3. Update `db-config.php` with the database's name, user and password.
+4. Copy the application's files to the server's folder (see "Files to deploy").
+5. Go right away on the `signup.php` page and create an account: the first account is accepted automatically, the next ones must be accepted from the control panel.
+
+⚠️ `od-reset-tables.sql` deletes all the tables before creating them: never run it on a database containing real data.
+
+## Files to deploy
+
+- Everything except the development files: `README.md`, `od-reset-tables.sql`, `od-migrate-v2.sql`, `to-do.txt` and the `.git` folder.
+- When updating, don't overwrite the server's `db-config.php` (it contains the real password).
+- Example with `rsync` (adapt the destination):
+```bash
+rsync -av --exclude='.git' --exclude='*.sql' --exclude='README.md' --exclude='to-do.txt' --exclude='db-config.php' ./ user@server:/var/www/open-desks/
+```
 
 ## Booking
 
@@ -44,8 +69,9 @@
     - "Confirm presence" stores the username of the engineer who confirmed it, displayed below "Was present!".
     - Clicking on the number of appointments of the user (`(x3)` or `(🌟)`) opens the history of this user in a new tab.
     - The index of the Redmine ticket associated with the visit can be filled (saved automatically). The Redmine icon opens the ticket.
-- The third block allows to add "locations", which are where a session can take place. It should consist in the name of the room, followed by the building's name.
-- The fourth block allows to add new sessions that will be proposed to the users (with or without a statistician).
+- The "Announcement" block sets a message displayed at the top of the main page ("Remove" hides it).
+- The "Locations" block allows to add "locations", which are where a session can take place. It should consist in the name of the room, followed by the building's name.
+- The "New session" block allows to add new sessions that will be proposed to the users (with or without a statistician). The page isn't reloaded: the session appears directly in the list.
 - Eventually, the last block allows to manage "connected engineers". You can "revoke" an access (== prevent access but not delete the account) or delete it. You can't delete your own account.
 
 ## SQL Tables
@@ -53,14 +79,52 @@
 - The tables are available in the `od-reset-tables.sql` file.
 - An exemple of data-base configuration file is present in `db-config.php`.
 
-## Update
+## Update an existing server
 
-- Copy the files except `db-config.php`, `od-reset-tables.sql`, `od-migrate-v2.sql` and `to-do.txt`.
-- If the database was created before the "statistician / Redmine / validated by" update, run `od-migrate-v2.sql` once (it only adds columns, existing data is kept).
-- For older databases, launch first the SQL commands: 
+1. **Back up the database** before anything else:
+```bash
+mysqldump -u mri_cia_open_desks -p mri_cia_open_desks > backup-$(date +%F).sql
+```
+2. If the database was created before the cancellation feature, run first these commands (only once):
 ```sql
 ALTER TABLE appointments ADD COLUMN has_come BOOLEAN NOT NULL DEFAULT FALSE;
 UPDATE appointments SET has_come = TRUE;
 ALTER TABLE appointments ADD COLUMN cancel_id VARCHAR(6) NOT NULL;
 ALTER TABLE appointments ADD COLUMN canceled BOOLEAN NOT NULL DEFAULT FALSE;
 ```
+3. If the database was created before the "statistician / Redmine / validated by" update, run `od-migrate-v2.sql` (update the database's name at the top of the file if needed):
+```bash
+mysql -u mri_cia_open_desks -p < od-migrate-v2.sql
+```
+   - It only adds columns: the existing data is kept, and it can safely be run twice.
+   - Presences confirmed before the update get `unknown` as validator.
+   - Appointments booked with the former 30 min slots (ex: 14:30) are kept, and counted in the 1h slot containing them.
+4. Copy the new files (see "Files to deploy"), without overwriting `db-config.php`.
+5. Check that the main page, the booking and the control panel work (see the checklist in "Test locally").
+
+## Test locally
+
+1. Install PHP and MariaDB:
+```bash
+sudo apt install php-cli php-mysql mariadb-server
+```
+2. Create the database, its user and the tables, with the password written in `db-config.php`:
+```bash
+PASS=$(php -r 'include "db-config.php"; echo $_CONFIG_DB["password"];')
+sudo mariadb -e "CREATE DATABASE IF NOT EXISTS mri_cia_open_desks CHARACTER SET utf8mb4;
+CREATE USER IF NOT EXISTS 'mri_cia_open_desks'@'localhost' IDENTIFIED BY '$PASS';
+GRANT ALL PRIVILEGES ON mri_cia_open_desks.* TO 'mri_cia_open_desks'@'localhost';"
+sudo mariadb < od-reset-tables.sql
+```
+3. Start PHP's development server from the project's folder:
+```bash
+php -S localhost:8000
+```
+4. Open http://localhost:8000/signup.php, create the first account (accepted automatically), then go to the control panel to add a location and a few sessions.
+5. To test the migration, load an old schema (ex: `git show <old-commit>:od-reset-tables.sql`) in a separate database, run `od-migrate-v2.sql` on it, and check the data.
+
+Checklist of what to verify:
+- **Main page**: the carousel shows the upcoming sessions (📊 badge when a statistician is present), full time slots are disabled, the USB popup appears, the QR-code website opens when "Route de Mende campus" is not checked.
+- **Booking**: the confirmation page gives a cancellation link; the cancellation frees the slot and the same session can be booked again.
+- **Control panel**: sessions list (scroll, edit, statistician checkbox), "Confirm presence" (validator shown, same session stays selected), Redmine ticket, user history (click on `(xN)`), announcement (update / remove / update again), engineers (own account can't be deleted), CSV download.
+- **Mobile**: the same pages with a narrow window (or the browser's responsive mode).
