@@ -1,46 +1,82 @@
+/* Confirmation page of a booking. The banner and the title come from 'common.css'. */
+
 body {
     font-family: "Yaldevi";
-    margin: 0;
-    padding: 0;
-    background-color: #f4f4f4;
-    font-size: 1.3em;
+    padding-bottom: 60px;
 }
 
+/* Main card, same look as the booking form of the main page. */
 .container {
-    max-width: 600px;
-    margin: 20px auto;
-    padding: 20px;
+    max-width: 700px;
+    margin: 50px auto 0 auto;
+    padding: 25px 30px;
     background-color: #fff;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-}
-
-h1 {
+    border-radius: 10px;
+    border-left: solid 10px var(--mri-green);
+    box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px;
+    font-size: 1.2em;
     color: #333;
 }
 
-.confirm {
-    margin-bottom: 20px;
-    padding: 10px;
-    background-color: #dff0d8;
-    color: #3c763d;
-    border-left: 6px solid #4cae4c;
+h1 {
+    font-family: "Lilita One";
+    font-weight: normal;
+    font-size: 1.8em;
+    margin: 0 0 20px 0;
 }
 
-.error, #cancel {
+/* --- Message boxes --- */
+
+.confirm, .error, .already, #cancel, #qr_box {
     margin-bottom: 20px;
-    padding: 10px;
-    background-color: #f0d8d8;
-    color: #763c3c;
-    border-left: 6px solid #ae4c4c;
+    padding: 15px 20px;
+    border-radius: 8px;
+    border-left: 6px solid;
 }
+
+.confirm {
+    background-color: #f1fae3;
+    color: #3d5a12;
+    border-left-color: var(--mri-green);
+}
+
+.error {
+    background-color: #fdeaea;
+    color: #7a2b2b;
+    border-left-color: #e05555;
+}
+
+.already {
+    background-color: #e8f1fb;
+    color: #2d5375;
+    border-left-color: #4c8aae;
+}
+
+#date_block {
+    margin: 15px 0 5px 20px;
+    font-weight: bold;
+    line-height: 1.7;
+}
+
+/* --- Cancellation link --- */
 
 #cancel {
     display: none;
+    background-color: #fdeaea;
+    color: #7a2b2b;
+    border-left-color: #e05555;
+    font-size: 0.9em;
 }
 
 #cancel>span {
-    color: black;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 5px;
+    color: #333;
     font-weight: normal;
+    word-break: break-all;
 }
 
 #cancel a {
@@ -48,122 +84,105 @@ h1 {
 }
 
 #cancel button {
-    background-color: rgba(255, 255, 255, 0.95);
+    background-color: white;
     cursor: pointer;
-    border: solid 2px #763c3c;
+    border: solid 2px #c77;
     border-radius: 50%;
     padding: 0;
-    width: 25px;
-    height: 25px;
-    margin-left: 10px;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
     transition: 0.3s;
-    opacity: 0.6;
+    opacity: 0.7;
 }
 
 #cancel button:hover {
-    border: solid 2px red;
+    border-color: #e05555;
     opacity: 1.0;
 }
 
 #cancel img {
     display: inline;
     height: 16px;
+    vertical-align: middle;
 }
 
-
-.already {
-    margin-bottom: 20px;
-    padding: 10px;
-    background-color: #d8e5f0;
-    color: #3c5f76;
-    border-left: 6px solid #4c8aae;
-}
+/* --- QR-code warning --- */
 
 #qr_box {
-    padding: 20px;
-    background-color: #f2e8de;
-    color: #a96b42;
-    border-left: 6px solid #d4963a;
     display: none;
-    margin-bottom: 30px;
+    background-color: #fff4ee;
+    color: #8a5520;
+    border-left-color: #ff9800;
+    font-size: 0.95em;
 }
 
 #qr_box strong {
-    color: #a96b42;
+    color: #8a5520;
+}
+
+#qr_box ul {
+    margin: 10px 0;
+}
+
+/* --- Buttons --- */
+
+#button-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
 }
 
 .btn {
     display: inline-block;
-    padding: 10px 20px;
+    padding: 10px 22px;
     text-decoration: none;
     border: none;
     cursor: pointer;
-    border-radius: 3px;
-    font-size: 0.8em;
+    border-radius: 4px;
+    font-family: "Yaldevi";
+    font-size: 0.85em;
+    color: #fff;
+    transition: background-color 0.2s;
 }
 
 .btn>a {
-    color: #ffffff;
+    color: #fff;
     text-decoration: none;
-}
-
-#ics_download {
-    background-color: #5bff5b;
-    color: #ffffff;
-}
-
-#ics_download:hover {
-    background-color: #1dff1d;
-}
-
-#qr_button:hover {
-    background-color: #c9802c;
-}
-
-#qr_button {
-    background-color: #d9824f;
-    color: #ffffff;
 }
 
 #home_btn {
-    background-color: #5baaff;
-    color: #ffffff;
+    background-color: #4CAF50;
 }
 
 #home_btn:hover {
-    background-color: #1d8aff;
+    background-color: #45a049;
 }
 
-#date_block {
-    margin-top: 15px;
-    margin-bottom: 15px;
-    font-size: 1.0em;
-    font-weight: bolder;
-    display: block;
-    margin-left: 40px;
-    /* text-align: center; */
+#ics_download {
+    background-color: #007bff;
 }
 
-#calendar {
-    display: inline-block;
-    padding: 10px 20px;
-    background-color: #4cb821;
-    color: #ffffff;
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
-    margin-left: 15px;
+#ics_download:hover {
+    background-color: #0056b3;
 }
 
-#calendar:hover {
-    background-color: #32851d;
+#qr_button {
+    background-color: #ff9800;
 }
+
+#qr_button:hover {
+    background-color: #e08600;
+}
+
+/* --- Toast ("Link copied!") --- */
 
 .toast {
     visibility: hidden;
     min-width: 250px;
     max-width: 80%;
-    margin: 0 auto;
     background-color: #323232;
     color: #fff;
     text-align: center;
@@ -184,4 +203,15 @@ h1 {
     visibility: visible;
     opacity: 1;
     bottom: 50px;
+}
+
+@media (max-width: 950px) {
+    .container {
+        margin: 30px 10px 0 10px;
+        padding: 20px;
+    }
+
+    #date_block {
+        margin-left: 5px;
+    }
 }

@@ -2,6 +2,7 @@
 
 include("db.php");
 include("appointment-utils.php");
+include("page-parts.php");
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST)) { 
     echo "It looks like you reached this page in an unexpected way...";
@@ -43,18 +44,14 @@ $jsFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 
 
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Open-Desk Session Confirmation</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Yaldevi">
-    <link rel="icon" type="image/png" sizes="32x32" href="./data/medias/logo-mri.png">
-    <link rel="stylesheet" type="text/css" href="appointment-confirm.css">
-</head>
+<?php render_head("Open-Desk Session Confirmation", ["appointment-confirm.css"]); ?>
 <body>
 
+<?php render_navbar(); ?>
+<?php render_title("booking"); ?>
+
 <div class="container">
-    <h1>Open-Desk Session Confirmation</h1>
+    <h1>Session confirmation</h1>
 
     <div id="info_box" class="error">
         It looks like you reached that page in an unexpected way...
