@@ -1,0 +1,175 @@
+/*
+ * Pages made of a single card below the banner (booking confirmation, cancellation, connection, sign-up).
+ * Same look as the main page: white card with a green border and a soft shadow.
+ * The banner and the title come from 'common.css'.
+ */
+
+body {
+    font-family: "Yaldevi";
+    padding-bottom: 60px;
+}
+
+.container {
+    max-width: 700px;
+    margin: 50px auto 0 auto;
+    padding: 25px 30px;
+    background-color: #fff;
+    border-radius: 10px;
+    border-left: solid 10px var(--mri-green);
+    box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px;
+    font-size: 1.2em;
+    color: #333;
+}
+
+.container.narrow {
+    max-width: 450px;
+}
+
+.container h1 {
+    font-family: "Lilita One";
+    font-weight: normal;
+    font-size: 1.8em;
+    margin: 0 0 20px 0;
+}
+
+/* --- Message boxes --- */
+
+.msg_box {
+    margin-bottom: 20px;
+    padding: 15px 20px;
+    border-radius: 8px;
+    border-left: 6px solid;
+}
+
+.msg_box.success {
+    background-color: #f1fae3;
+    color: #3d5a12;
+    border-left-color: var(--mri-green);
+}
+
+.msg_box.error {
+    background-color: #fdeaea;
+    color: #7a2b2b;
+    border-left-color: #e05555;
+}
+
+.msg_box.info {
+    background-color: #e8f1fb;
+    color: #2d5375;
+    border-left-color: #4c8aae;
+}
+
+.msg_box.warning {
+    background-color: #fff4ee;
+    color: #8a5520;
+    border-left-color: #ff9800;
+}
+
+/* --- Buttons --- */
+
+.buttons_row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 22px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+    font-family: "Yaldevi";
+    font-size: 0.85em;
+    color: #fff;
+    background-color: #4CAF50;
+    transition: background-color 0.2s;
+}
+
+.btn:hover {
+    background-color: #45a049;
+}
+
+.btn>a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.btn.blue {
+    background-color: #007bff;
+}
+
+.btn.blue:hover {
+    background-color: #0056b3;
+}
+
+.btn.orange {
+    background-color: #ff9800;
+}
+
+.btn.orange:hover {
+    background-color: #e08600;
+}
+
+.btn.red {
+    background-color: #e05555;
+}
+
+.btn.red:hover {
+    background-color: #c62828;
+}
+
+/* --- Forms --- */
+
+.input-group {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.input-group label {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.input-group input {
+    padding: 10px;
+    font-size: 16px;
+    font-family: "Yaldevi";
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: var(--mri-green);
+    box-shadow: 0 0 5px rgba(145, 214, 34, 0.4);
+}
+
+.login-form .btn {
+    width: 100%;
+    font-size: 1em;
+    margin-top: 5px;
+}
+
+.side_link {
+    display: block;
+    margin-top: 20px;
+    text-align: center;
+    color: #555;
+    font-size: 0.85em;
+}
+
+.side_link:hover {
+    color: #000;
+}
+
+@media (max-width: 950px) {
+    .container {
+        margin: 30px 10px 0 10px;
+        padding: 20px;
+    }
+}

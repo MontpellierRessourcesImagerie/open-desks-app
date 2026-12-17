@@ -6,6 +6,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 }
 
 include("db.php");
+include("page-parts.php");
 
 function isValidUserName($username) {
     $min_uname_length = 3;
@@ -108,23 +109,21 @@ unset($_POST);
 
 
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign-up confirmation</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Yaldevi">
-    <link rel="icon" type="image/png" sizes="32x32" href="./data/medias/logo-mri.png">
-    <link rel="stylesheet" type="text/css" href="signup-confirm.css">
-</head>
+<?php render_head("Sign-up confirmation", ["card-page.css"]); ?>
 <body>
+    <?php render_navbar(); ?>
+    <?php render_title("sign-up"); ?>
 
-    <div class="container">
+    <div class="container narrow">
         <h1>Sign-up confirmation</h1>
-        <script text="text/javascript">
-            var validity = '<?php echo json_encode($validity) ?>';
+        <div id="signup_result" class="msg_box info"></div>
+        <div class="buttons_row">
+            <a href="connect.php" class="btn">Go to the connection page</a>
+        </div>
+        <script type="text/javascript">
+            var validity = <?php echo json_encode($validity, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
         </script>
         <script type="text/javascript" src="signup-confirm.js"></script>
     </div>
-
 </body>
 </html>

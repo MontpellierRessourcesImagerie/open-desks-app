@@ -54,8 +54,8 @@ function setError(isError, message) {
         uname.style.backgroundColor = "rgba(255, 0, 0, 0.2)";
     } else {
         error_box.style.display = "none";
-        uname.style.borderColor = "black";
-        uname.style.backgroundColor = "white";
+        uname.style.borderColor = "";
+        uname.style.backgroundColor = "";
     }
 }
 

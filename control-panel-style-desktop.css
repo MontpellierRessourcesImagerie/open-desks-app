@@ -522,12 +522,18 @@ p {
     border-bottom-color: #007bff;
 }
 
+/* "Was present!": check mark, mention and validator centered in a column. */
+.confirm_section.present {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
 .confirm_section>.validated_by {
-    display: block;
     font-size: 0.75em;
     font-weight: normal;
     color: #888;
-    text-align: right;
+    text-align: center;
 }
 
 .requests {

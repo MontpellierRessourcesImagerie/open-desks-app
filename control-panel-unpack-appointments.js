@@ -87,6 +87,7 @@ function createConfirmSection(data, options) {
     confirmSection.classList.add("confirm_section");
 
     if (data['has_come']) {
+        confirmSection.classList.add("present");
         let checkMarkImg = document.createElement("img");
         checkMarkImg.src = "./data/medias/checkbox-circle-line.svg";
         checkMarkImg.alt = "Confirmed";

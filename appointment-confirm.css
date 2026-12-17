@@ -1,56 +1,4 @@
-/* Confirmation page of a booking. The banner and the title come from 'common.css'. */
-
-body {
-    font-family: "Yaldevi";
-    padding-bottom: 60px;
-}
-
-/* Main card, same look as the booking form of the main page. */
-.container {
-    max-width: 700px;
-    margin: 50px auto 0 auto;
-    padding: 25px 30px;
-    background-color: #fff;
-    border-radius: 10px;
-    border-left: solid 10px var(--mri-green);
-    box-shadow: rgba(0, 0, 0, 0.15) 0px 5px 15px;
-    font-size: 1.2em;
-    color: #333;
-}
-
-h1 {
-    font-family: "Lilita One";
-    font-weight: normal;
-    font-size: 1.8em;
-    margin: 0 0 20px 0;
-}
-
-/* --- Message boxes --- */
-
-.confirm, .error, .already, #cancel, #qr_box {
-    margin-bottom: 20px;
-    padding: 15px 20px;
-    border-radius: 8px;
-    border-left: 6px solid;
-}
-
-.confirm {
-    background-color: #f1fae3;
-    color: #3d5a12;
-    border-left-color: var(--mri-green);
-}
-
-.error {
-    background-color: #fdeaea;
-    color: #7a2b2b;
-    border-left-color: #e05555;
-}
-
-.already {
-    background-color: #e8f1fb;
-    color: #2d5375;
-    border-left-color: #4c8aae;
-}
+/* Booking confirmation page. The card, boxes and buttons come from 'card-page.css'. */
 
 #date_block {
     margin: 15px 0 5px 20px;
@@ -62,9 +10,6 @@ h1 {
 
 #cancel {
     display: none;
-    background-color: #fdeaea;
-    color: #7a2b2b;
-    border-left-color: #e05555;
     font-size: 0.9em;
 }
 
@@ -111,70 +56,15 @@ h1 {
 
 #qr_box {
     display: none;
-    background-color: #fff4ee;
-    color: #8a5520;
-    border-left-color: #ff9800;
     font-size: 0.95em;
 }
 
 #qr_box strong {
-    color: #8a5520;
+    color: inherit;
 }
 
 #qr_box ul {
     margin: 10px 0;
-}
-
-/* --- Buttons --- */
-
-#button-container {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 15px;
-    margin-top: 30px;
-}
-
-.btn {
-    display: inline-block;
-    padding: 10px 22px;
-    text-decoration: none;
-    border: none;
-    cursor: pointer;
-    border-radius: 4px;
-    font-family: "Yaldevi";
-    font-size: 0.85em;
-    color: #fff;
-    transition: background-color 0.2s;
-}
-
-.btn>a {
-    color: #fff;
-    text-decoration: none;
-}
-
-#home_btn {
-    background-color: #4CAF50;
-}
-
-#home_btn:hover {
-    background-color: #45a049;
-}
-
-#ics_download {
-    background-color: #007bff;
-}
-
-#ics_download:hover {
-    background-color: #0056b3;
-}
-
-#qr_button {
-    background-color: #ff9800;
-}
-
-#qr_button:hover {
-    background-color: #e08600;
 }
 
 /* --- Toast ("Link copied!") --- */
@@ -206,11 +96,6 @@ h1 {
 }
 
 @media (max-width: 950px) {
-    .container {
-        margin: 30px 10px 0 10px;
-        padding: 20px;
-    }
-
     #date_block {
         margin-left: 5px;
     }

@@ -1,30 +1,14 @@
+/**
+ * Displays the result of a sign-up request (received from 'signup-confirm.php' in the variable 'validity').
+ * | -1: invalid data
+ * |  0: request received
+ * |  1: account already requested
+ */
 document.addEventListener("DOMContentLoaded", function () {
-    try {
-        let validityData = JSON.parse(validity);
-        let container = document.querySelector(".container");
+    const box = document.getElementById("signup_result");
+    if (box === null || typeof(validity) !== "object") { return; }
 
-        let messageElement = document.createElement("p");
-        messageElement.style.fontSize = "18px";
-        messageElement.style.fontWeight = "bold";
-        messageElement.textContent = validityData.message;
-
-        switch (validityData.status) {
-            case -1:
-                messageElement.style.color = "red";
-                container.style.backgroundColor = "rgba(255, 0, 0, 0.1)";
-                break;
-            case 0:
-                messageElement.style.color = "green";
-                container.style.backgroundColor = "rgba(0, 255, 0, 0.1)";
-                break;
-            case 1:
-                messageElement.style.color = "blue";
-                container.style.backgroundColor = "rgba(0, 0, 255, 0.1)";
-                break;
-        };
-
-        container.appendChild(messageElement);
-    } catch (error) {
-        console.error("Invalid JSON data:", error);
-    }
+    const classes = { "-1": "error", "0": "success", "1": "info" };
+    box.className = "msg_box " + (classes[String(validity.status)] || "info");
+    box.textContent = validity.message;
 });

@@ -49,7 +49,7 @@ END:VCALENDAR`;
     // create the button to download the ICS file
     const buttons_block = document.getElementById("button-container");
     const button = document.createElement("button");
-    button.classList.add("btn");
+    button.classList.add("btn", "blue");
     button.id = "ics_download";
 
     const a = document.createElement("a");
@@ -65,7 +65,7 @@ END:VCALENDAR`;
  * Called to build an error page, if the PHP execution failed.
  */
 function makeError() {
-    info_box.className   = "error";
+    info_box.className   = "msg_box error";
     qr_box.style.display = "none";
     info_box.innerHTML   = "An internal error happened. You should send an email to: <br> 📧 mri-cia@mri.cnrs.fr";
 }
@@ -107,7 +107,7 @@ function getRootURL() {
  * Called to build a confirmation page, if the appointment was successfully booked.
  */
 function makeConfirm() {
-    info_box.className = "confirm";
+    info_box.className = "msg_box success";
     qr_box.style.display = parseInt(qr_code) > 0 ? "none" : "block";
     let cancel_url = getRootURL() + "/cancel.php?id=" + cancel_id;
     let full_text = "We are pleased to confirm that you successfully booked to the open-desk session on the: ";
@@ -126,7 +126,7 @@ function makeConfirm() {
  * Called to build a page indicating that the user already booked to this open-desk session.
  */
 function makeAlreadyBooked() {
-    info_box.className   = "already";
+    info_box.className   = "msg_box info";
     qr_box.style.display = "none";
     info_box.innerHTML   = "It appears that you already booked to this open-desk session.";
 }
@@ -135,7 +135,7 @@ function makeAlreadyBooked() {
  * Called to build a page indicating that the requested time slot is already full.
  */
 function makeSlotFull() {
-    info_box.className   = "already";
+    info_box.className   = "msg_box info";
     qr_box.style.display = "none";
     info_box.innerHTML   = "Sorry, the time slot you requested is already full. Please go back and choose another time slot or another session.";
 }

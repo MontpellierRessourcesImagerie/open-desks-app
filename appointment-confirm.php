@@ -44,7 +44,7 @@ $jsFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 
 
 <html lang="en">
-<?php render_head("Open-Desk Session Confirmation", ["appointment-confirm.css"]); ?>
+<?php render_head("Open-Desk Session Confirmation", ["card-page.css", "appointment-confirm.css"]); ?>
 <body>
 
 <?php render_navbar(); ?>
@@ -53,12 +53,12 @@ $jsFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 <div class="container">
     <h1>Session confirmation</h1>
 
-    <div id="info_box" class="error">
+    <div id="info_box" class="msg_box error">
         It looks like you reached that page in an unexpected way...
     </div>
-    <div id="cancel">
+    <div id="cancel" class="msg_box error">
     </div>
-    <div id="qr_box">
+    <div id="qr_box" class="msg_box warning">
         <strong>⚠️ Important:</strong> You indicated that you are not from the "Route de Mende" campus. To be allowed to enter the campus, you will need to request a QR-code:
         <br>
         <ul>
@@ -66,10 +66,10 @@ $jsFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
             <li><b>Valideur:</b> MRI - Volker BAECKER</li>
         </ul>
         <br>
-        <a target="_blank" href="<?php echo $_DUO_URL; ?>" id="qr_button" class="btn">Generate a QR-Code</a>
+        <a target="_blank" href="<?php echo $_DUO_URL; ?>" id="qr_button" class="btn orange">Generate a QR-Code</a>
     </div>
 
-    <div id="button-container">
+    <div id="button-container" class="buttons_row">
         <button onclick="window.location.href='.'" id="home_btn" class="btn">🏠 Home</button>
     </div>
 

@@ -8,6 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET)) {
 
 include("db.php");
 include_once("utils.php");
+include("page-parts.php");
 $pdo = connect_db();
 
 $cancel_id = $_GET['id'] ?? null;
@@ -37,38 +38,36 @@ function isPast($date) {
 }
 ?>
 
-<!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Cancel Appointment</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Yaldevi">
-    <link rel="icon" type="image/png" sizes="32x32" href="./data/medias/logo-mri.png">
-    <link rel="stylesheet" type="text/css" href="cancel.css">
-</head>
+<?php render_head("Cancel Appointment", ["card-page.css", "cancel.css"]); ?>
 <body>
-<div id="cancel-container">
+
+<?php render_navbar(); ?>
+<?php render_title("cancellation"); ?>
+
+<div class="container">
+    <h1>Cancel an appointment</h1>
+
     <?php if ($error): ?>
-        <div class="error"><?= htmlspecialchars($error) ?></div>
+        <div class="msg_box error"><?= htmlspecialchars($error) ?></div>
 
     <?php elseif ($appointment['canceled']): ?>
-        <div class="info">✅ This appointment has been canceled. <br>Please book a new one if needed.</div>
+        <div class="msg_box success">✅ This appointment has been canceled. <br>Please book a new one if needed.</div>
 
     <?php elseif (isPast($appointment['session_id'])): ?>
-        <div class="info">This appointment has already taken place and can no longer be canceled.</div>
+        <div class="msg_box info">This appointment has already taken place and can no longer be canceled.</div>
 
     <?php else: ?>
-        <div class="appointment-details">
-            <h2>Appointment Details</h2>
-            <p><strong>Date:</strong> <?= htmlspecialchars(makeLitteralDate($appointment['session_id'])) ?></p>
-            <p><strong>Start time:</strong> <?= htmlspecialchars(substr($appointment['time_start'], 0, 5)) ?></p>
-            <p><strong>Problem:</strong> <?= nl2br(htmlspecialchars($appointment['problem_description'])) ?></p>
+        <div class="msg_box info appointment-details">
+            <p><strong>🗓️ Date:</strong> <?= htmlspecialchars(makeLitteralDate($appointment['session_id'])) ?></p>
+            <p><strong>🕒 Start time:</strong> <?= htmlspecialchars(substr($appointment['time_start'], 0, 5)) ?></p>
+            <p><strong>💬 Problem:</strong></p>
+            <p class="problem"><?= nl2br(htmlspecialchars($appointment['problem_description'])) ?></p>
         </div>
 
-        <form method="POST" action="./appointment-cancel.php" onsubmit="return confirmCancel();" id="cancel-form">
+        <form method="POST" action="./appointment-cancel.php" onsubmit="return confirmCancel();" id="cancel-form" class="buttons_row">
             <input type="hidden" name="cancel_id" value="<?= htmlspecialchars($cancel_id) ?>">
-            <button type="submit" id="cancel-button">❌ Cancel this appointment</button>
+            <button type="submit" id="cancel-button" class="btn red">❌ Cancel this appointment</button>
         </form>
 
         <script>
@@ -77,6 +76,10 @@ function isPast($date) {
         }
         </script>
     <?php endif; ?>
+
+    <div class="buttons_row">
+        <a href="." class="btn">🏠 Home</a>
+    </div>
 </div>
 </body>
 </html>
