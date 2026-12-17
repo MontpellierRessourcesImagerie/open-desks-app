@@ -34,11 +34,11 @@ sudo mariadb < od-reset-tables.sql
 
 ## Files to deploy
 
-- Everything except the development files: `README.md`, `od-reset-tables.sql`, `od-migrate-v2.sql`, `to-do.txt` and the `.git` folder.
+- Everything except the development files: `README.md`, `od-reset-tables.sql`, `od-migrate-v2.sql` and the `.git` folder.
 - When updating, don't overwrite the server's `db-config.php` (it contains the real password).
 - Example with `rsync` (adapt the destination):
 ```bash
-rsync -av --exclude='.git' --exclude='*.sql' --exclude='README.md' --exclude='to-do.txt' --exclude='db-config.php' ./ user@server:/var/www/open-desks/
+rsync -av --exclude='.git' --exclude='*.sql' --exclude='README.md' --exclude='db-config.php' ./ user@server:/var/www/open-desks/
 ```
 
 ## Booking
