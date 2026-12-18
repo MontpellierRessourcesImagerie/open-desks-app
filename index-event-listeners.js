@@ -99,7 +99,10 @@ document.addEventListener("DOMContentLoaded", function () {
             btn.addEventListener('click', () => hideModal(modal.id));
         });
     });
-    
+
+    // No upcoming session: the booking form is not displayed.
+    if (document.getElementById('booking_form') === null) { return; }
+
     document.getElementById('first_name').addEventListener('input', (event) => {
         let t = event.target;
         t.style.backgroundColor = isValidFirstName(t.value) ? "#ffffffff" : _ERROR_COLOR;
