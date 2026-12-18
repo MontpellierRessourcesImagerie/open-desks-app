@@ -1,2 +1,11 @@
 db-config.php
 
+
+# Local data, never versioned
+od-demo-data.sql
+*.sql.gz
+*.dump
+
+# Editor files
+*.swp
+*~

@@ -34,7 +34,7 @@ sudo mariadb < od-reset-tables.sql
 
 ## Files to deploy
 
-- Everything except the development files: `README.md`, `od-reset-tables.sql`, `od-migrate-v2.sql`, `od-demo-data.sql` and the `.git` folder.
+- Everything except the development files: `README.md`, `od-reset-tables.sql`, `od-migrate-v2.sql` and the `.git` folder.
 - When updating, don't overwrite the server's `db-config.php` (it contains the real password).
 - Example with `rsync` (adapt the destination):
 ```bash
@@ -121,11 +121,7 @@ sudo mariadb < od-reset-tables.sql
 php -S localhost:8000
 ```
 4. Open http://localhost:8000/signup.php and create the first account (accepted automatically).
-5. To see the site with content, fill the database with fake data (past and upcoming sessions, appointments, canceled bookings, confirmed visits, Redmine tickets...). The engineers' accounts are kept, everything else is replaced:
-```bash
-sudo mariadb < od-demo-data.sql
-```
-6. To test the migration, load an old schema (ex: `git show <old-commit>:od-reset-tables.sql`) in a separate database, run `od-migrate-v2.sql` on it, and check the data.
+5. To test the migration, load an old schema (ex: `git show <old-commit>:od-reset-tables.sql`) in a separate database, run `od-migrate-v2.sql` on it, and check the data.
 
 Checklist of what to verify:
 - **Main page**: the carousel shows the upcoming sessions (📊 badge when a statistician is present), full time slots are disabled, the USB popup appears, the QR-code website opens when "Route de Mende campus" is not checked.
